@@ -126,7 +126,19 @@ const getPriorityClass = (priority) => {
     if (priority === 'Rendah') return 'pill pill-low';
     return 'pill pill-medium';
 };
+// Lab Challenge: Overdue Highlight
+const isTaskOverdue = (task) => {
+    if (task.is_done || !task.due_date) {
+        return false;
+    }
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const dueDate = new Date(task.due_date + 'T00:00:00');
+
+    return dueDate < today;
+};
 // [RENDER UI] Mengolah Array JSON menjadi Elemen DOM Aman (Anti-XSS & 1x Reflow)
 const renderTasks = (tasks) => {
     if (tasks.length === 0) {
@@ -142,6 +154,11 @@ const renderTasks = (tasks) => {
         const li = document.createElement('li');
         li.className = isDone ? 'task-item is-done' : 'task-item';
         li.dataset.id = task.id;
+        const overdue = isTaskOverdue(task);
+
+if (overdue) {
+    li.classList.add('is-overdue');
+}
 
         // Kolom Kiri: Checkbox + Judul + Metadata
         const left = document.createElement('div');
@@ -178,7 +195,12 @@ const renderTasks = (tasks) => {
             duePill.textContent = `Tenggat: ${task.due_date}`;
             meta.appendChild(duePill);
         }
-
+if (overdue) {
+    const overduePill = document.createElement('span');
+    overduePill.className = 'pill pill-overdue';
+    overduePill.textContent = 'Terlambat';
+    meta.appendChild(overduePill);
+}
         info.append(titleEl, meta);
         left.append(checkbox, info);
 
